@@ -15,11 +15,12 @@ app = Flask(__name__)
 # CORS(app, resources={r"/*": {"origins": "http://localhost:5173"}})
 
 # Add proper CORS configuration with all needed origins
-CORS(app, resources={r"/*": {"origins": ["http://localhost:5173", "http://localhost:3000", "https://realstate-backend-production.up.railway.app"]}})
+CORS(app, resources={r"/*": {"origins": ["http://localhost:5173", "https://fastushomes.com","http://localhost:3000", "https://property-matcher-backend.up.railway.app"]}})
 
 
 # URL of your FastAPI backend
-FASTAPI_BASE_URL = os.getenv("FASTAPI_URL", "https://realstate-backend-production.up.railway.app" , )
+FASTAPI_BASE_URL = os.getenv("FASTAPI_URL", "http://127.0.0.1:8000" , )
+
 
 
 @app.route("/")
