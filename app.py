@@ -19,7 +19,7 @@ CORS(app, resources={r"/*": {"origins": ["http://localhost:5173", "https://fastu
 
 
 # URL of your FastAPI backend
-FASTAPI_BASE_URL = os.getenv("FASTAPI_URL", "http://127.0.0.1:8000" , )
+FASTAPI_BASE_URL = os.getenv("FASTAPI_URL", "https://property-matcher-backend.up.railway.app" , )
 
 
 
