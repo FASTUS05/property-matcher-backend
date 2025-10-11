@@ -1,1 +1,1 @@
-web: python railway_startup.py
+web: python run_services.py --fastapi
