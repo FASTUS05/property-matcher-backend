@@ -57,6 +57,9 @@ app.add_middleware(
 )
 # --------------------------------
 
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
 # --- LOAD HIGH-QUALITY MOCK SALE LISTING FOR TESTING ---
 MOCK_SALE_LISTING = {}

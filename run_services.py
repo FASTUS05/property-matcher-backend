@@ -1,72 +1,54 @@
 #!/usr/bin/env python3
 """
-Simple Test Script for Running Services Separately
-This script helps you run FastAPI and Flask services in separate terminals
+Unified Railway startup script for FastAPI or Flask
+Starts FastAPI (main backend) or Flask (frontend) depending on env variable
 """
 
 import os
 import sys
 import subprocess
-import time
 
-def run_fastapi_only():
-    """Run only FastAPI service"""
-    print("SUCCESS: Starting FastAPI service on port 8000...")
-    os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    
+def install_playwright_browsers():
+    """Install Playwright browsers for web scraping (optional)"""
     try:
-        subprocess.run([
-            sys.executable, "-m", "uvicorn", 
-            "api.main:app", 
-            "--host", "0.0.0.0", 
-            "--port", "8000",
-            "--reload"
-        ], check=True)
+        print("Installing Playwright browsers...")
+        subprocess.run(
+            [sys.executable, "-m", "playwright", "install", "chromium"],
+            check=True
+        )
+        print("Playwright browsers installed successfully ✅")
     except Exception as e:
-        print(f"ERROR: FastAPI service error: {e}")
+        print(f"⚠️ Skipping Playwright install: {e}")
 
-def run_flask_only():
-    """Run only Flask service"""
-    print("SUCCESS: Starting Flask service on port 5000...")
-    os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    
-    try:
-        subprocess.run([
-            sys.executable, "app.py"
-        ], check=True)
-    except Exception as e:
-        print(f"ERROR: Flask service error: {e}")
+def start_fastapi():
+    """Start the FastAPI backend"""
+    port = str(os.environ.get("PORT", "8000"))
+    print(f"🚀 Starting FastAPI on port {port}...")
+    subprocess.run([
+        sys.executable, "-m", "uvicorn",
+        "api.main:app", "--host", "0.0.0.0", "--port", port
+    ], check=True)
+
+def start_flask():
+    """Start the Flask frontend"""
+    port = str(os.environ.get("PORT", "5000"))
+    print(f"🚀 Starting Flask on port {port}...")
+    subprocess.run([
+        sys.executable, "app.py"
+    ], check=True)
 
 def main():
-    """Main function"""
-    print("CHOOSE: Which service to run?")
-    print("1. FastAPI only (port 8000)")
-    print("2. Flask only (port 5000)")
-    print("3. Both services (recommended)")
+    service = os.environ.get("RUN_SERVICE", "fastapi").lower()
+    print(f"RUN_SERVICE={service}")
     
-    choice = input("Enter your choice (1/2/3): ").strip()
-    
-    if choice == "1":
-        run_fastapi_only()
-    elif choice == "2":
-        run_flask_only()
-    elif choice == "3":
-        print("SUCCESS: Starting both services...")
-        print("FastAPI will run on port 8000")
-        print("Flask will run on port 5000")
-        print("Open two terminals and run:")
-        print("Terminal 1: python run_services.py --fastapi")
-        print("Terminal 2: python run_services.py --flask")
+    # Install browsers (optional)
+    install_playwright_browsers()
+
+    # Run the selected service
+    if service == "flask":
+        start_flask()
     else:
-        print("ERROR: Invalid choice. Please run again.")
+        start_fastapi()
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1:
-        if sys.argv[1] == "--fastapi":
-            run_fastapi_only()
-        elif sys.argv[1] == "--flask":
-            run_flask_only()
-        else:
-            print("ERROR: Invalid argument. Use --fastapi or --flask")
-    else:
-        main()
+    main()
