@@ -38,8 +38,15 @@ origins = [
     "http://127.0.0.1:5173",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
-    "http://127.0.0.1:5000",  # Flask proxy / local origin used by app.py
+    # "http://127.0.0.1:5000",  # Flask proxy / local origin used by app.py
+    "https://fastushomes.com",  # Production frontend
+    "https://*.up.railway.app",  # Railway domains
+    "https://*.railway.app",     # Railway domains
 ]
+
+# Allow all origins in production for Railway
+if os.environ.get('RAILWAY_ENVIRONMENT'):
+    origins = ["*"]
 
 app.add_middleware(
     CORSMiddleware,
@@ -61,10 +68,10 @@ try:
         mock_source = json.load(f)
         if mock_source.get("sale_listings"):
             MOCK_SALE_LISTING = mock_source["sale_listings"][0]
-            print("✅ Loaded high-quality mock data for testing.")
+            print("SUCCESS: Loaded high-quality mock data for testing.")
 except Exception as e:
     print(
-        f"⚠️ Could not load mock data from rentals_source.json: {e}. Using minimal fallback."
+        f"WARNING: Could not load mock data from rentals_source.json: {e}. Using minimal fallback."
     )
     MOCK_SALE_LISTING = {
         "id": 1,
@@ -80,9 +87,9 @@ except Exception as e:
 # Initialize the MatchingEngine once when the app starts
 try:
     engine = MatchingEngine()
-    print("✅ MatchingEngine loaded successfully with Booking.com data.")
+    print("SUCCESS: MatchingEngine loaded successfully with Booking.com data.")
 except Exception as e:
-    print(f"❌ Error loading MatchingEngine: {e}")
+    print(f"ERROR: Error loading MatchingEngine: {e}")
     print("Please ensure you have run 'python -m matching_engine.build_indexes' first.")
     sys.exit(1)
 
@@ -156,10 +163,10 @@ async def _run_playwright_async(url: str):
             try:
                 # Wait until the specific Immobiliare.it price element is visible.
                 await page.wait_for_selector(".in-real-price", timeout=15000)
-                print("✅ Found Immobiliare price selector. Continuing with scrape.")
+                print("SUCCESS: Found Immobiliare price selector. Continuing with scrape.")
             except TimeoutError:
                 print(
-                    "❌ Immobiliare price selector not found after 15s. Scrape might fail (anti-bot likely)."
+                    "ERROR: Immobiliare price selector not found after 15s. Scrape might fail (anti-bot likely)."
                 )
             # ------------------------------------
 
@@ -169,7 +176,7 @@ async def _run_playwright_async(url: str):
             return content
 
     except TimeoutError as e:
-        print(f"❌ Playwright Timeout for {url}")
+        print(f"ERROR: Playwright Timeout for {url}")
         raise HTTPException(
             status_code=408,
             detail=f"Request to {url} timed out after rendering started (30s).",
@@ -201,7 +208,7 @@ def _scrape_sale_listing_details(url: str) -> Dict[str, Any]:
     except Exception as e:
         # The exception now correctly logs the error from Playwright
         print(
-            f"❌ Playwright Error (Type: {type(e).__name__}) during run_until_complete."
+            f"ERROR: Playwright Error (Type: {type(e).__name__}) during run_until_complete."
         )
         print("--- FULL TRACEBACK ---")
         traceback.print_exc(file=sys.stdout)
@@ -294,12 +301,12 @@ def _scrape_sale_listing_details(url: str) -> Dict[str, Any]:
 @app.post("/match")
 async def match_listings(request_body: MatchRequest):
     sale_url = request_body.sale_url
-    print(f"🔄 Received request to scrape and match for sale URL: {sale_url}")
+    print(f"PROCESSING: Received request to scrape and match for sale URL: {sale_url}")
 
     # --- MOCK DATA BYPASS REMAINS THE SAME ---
     if "test-mock-url" in sale_url.lower() and MOCK_SALE_LISTING:
         sale_listing_data = MOCK_SALE_LISTING
-        print("✅ Using MOCK Sale Listing for testing.")
+        print("SUCCESS: Using MOCK Sale Listing for testing.")
     else:
         # --- SCRAPING LOGIC: Uses asyncio.to_thread for the synchronous wrapper ---
         try:
@@ -308,13 +315,13 @@ async def match_listings(request_body: MatchRequest):
                 _scrape_sale_listing_details, sale_url
             )
             print(
-                f"✅ Successfully scraped sale listing: {sale_listing_data.get('title')}"
+                f"SUCCESS: Successfully scraped sale listing: {sale_listing_data.get('title')}"
             )
         except HTTPException as e:
-            print(f"❌ Scraping error for {sale_url}: {e.detail}")
+            print(f"ERROR: Scraping error for {sale_url}: {e.detail}")
             raise e
         except Exception as e:
-            print(f"❌ Unexpected scraping error for {sale_url}: {e}")
+            print(f"ERROR: Unexpected scraping error for {sale_url}: {e}")
             raise HTTPException(
                 status_code=500,
                 detail=f"An unexpected error occurred during scraping: {e}",
@@ -326,9 +333,9 @@ async def match_listings(request_body: MatchRequest):
         matches = await asyncio.to_thread(
             engine.match_sale_to_rentals, sale_listing_data, top_k=5
         )
-        print(f"✅ Found {len(matches)} matches for {sale_listing_data.get('title')}.")
+        print(f"SUCCESS: Found {len(matches)} matches for {sale_listing_data.get('title')}.")
     except Exception as e:
-        print(f"❌ Matching engine error for {sale_listing_data.get('title')}: {e}")
+        print(f"ERROR: Matching engine error for {sale_listing_data.get('title')}: {e}")
         raise HTTPException(
             status_code=500, detail=f"An error occurred during matching: {e}"
         )
