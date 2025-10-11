@@ -1,0 +1,25 @@
+# Railway-optimized requirements.txt
+# Core FastAPI dependencies
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+
+# AI/ML dependencies
+numpy==1.24.3
+faiss-cpu==1.7.4
+sentence-transformers==2.2.2
+torch==2.1.0
+transformers==4.35.0
+
+# Web scraping
+requests==2.31.0
+beautifulsoup4==4.12.2
+playwright==1.40.0
+
+# Utilities
+Pillow==10.1.0
+tqdm==4.66.1
+python-dotenv==1.0.0
+
+# Additional dependencies for Railway
+gunicorn==21.2.0
