@@ -1,3 +1,6 @@
+uvicorn api.main:app --reload --port 8000
+
+
 # Real Estate Sale vs Rental Matching Engine 🏡
 
 ## 📌 Overview
