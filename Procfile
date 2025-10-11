@@ -1,1 +1,1 @@
-web: python run_services.py --fastapi
+web: uvicorn api.main:app --reload --port 8000
